@@ -98,7 +98,8 @@ function render() {
     $("kpiCost").textContent = `Koszt: ${Math.round(r.totalCost).toLocaleString("pl-PL")} PLN`;
 
     $("stationsContainer").innerHTML = r.stations.map((st, i) => {
-        const utilization = r.maxEffectiveLoad ? Math.min(100, Math.round(st.totalLoad / r.maxEffectiveLoad * 100)) : 0;\n        const stationOutputPerHour = st.effectiveCycle > 0 ? 60 / st.effectiveCycle : 0;\n        const stationOutputPerShift = Math.floor(state.shiftMinutes / st.effectiveCycle);
+        const utilization = r.maxEffectiveLoad ? Math.min(100, Math.round(st.totalLoad / r.maxEffectiveLoad * 100)) : 0;
+        const stationOutputPerHour = st.effectiveCycle > 0 ? 60 / st.effectiveCycle : 0;\n        const stationOutputPerShift = Math.floor(state.shiftMinutes / st.effectiveCycle);
         return `<article class="station-card ${i === r.bottleneckIndex ? "is-bottleneck" : ""}>
             <div class="station-header"><input class="station-name-input" aria-label="Nazwa stanowiska" value="${escapeHtml(st.name)}" data-field="name" data-index="${i}"><button class="remove-btn" data-index="${i}" title="Usuń stanowisko">Usuń</button></div>
             ${numberField(i, "Czas cyklu", "cycleTimeSec", st.cycleTimeSec, 1, 300, 1, "s")}
