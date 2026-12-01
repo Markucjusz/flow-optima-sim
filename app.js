@@ -99,7 +99,8 @@ function render() {
 
     $("stationsContainer").innerHTML = r.stations.map((st, i) => {
         const utilization = r.maxEffectiveLoad ? Math.min(100, Math.round(st.totalLoad / r.maxEffectiveLoad * 100)) : 0;
-        const stationOutputPerHour = st.effectiveCycle > 0 ? 60 / st.effectiveCycle : 0;\n        const stationOutputPerShift = Math.floor(state.shiftMinutes / st.effectiveCycle);
+        const stationOutputPerHour = st.effectiveCycle > 0 ? 60 / st.effectiveCycle : 0;
+        const stationOutputPerShift = Math.floor(state.shiftMinutes / st.effectiveCycle);
         return `<article class="station-card ${i === r.bottleneckIndex ? "is-bottleneck" : ""}>
             <div class="station-header"><input class="station-name-input" aria-label="Nazwa stanowiska" value="${escapeHtml(st.name)}" data-field="name" data-index="${i}"><button class="remove-btn" data-index="${i}" title="Usuń stanowisko">Usuń</button></div>
             ${numberField(i, "Czas cyklu", "cycleTimeSec", st.cycleTimeSec, 1, 300, 1, "s")}
@@ -108,7 +109,8 @@ function render() {
             ${numberField(i, "Częstość awarii", "failureFrequencyPct", st.failureFrequencyPct, 0, 100, 1, "%")}
             ${numberField(i, "Czas awarii", "failureDurationMin", st.failureDurationMin, 0, 240, 1, "min")}
             ${numberField(i, "Bufor", "bufferUnits", st.bufferUnits, 0, 1000, 1, "szt.")}
-            <div class="station-stats"><span>Obciążenie: <strong>${utilization}%</strong></span><span>Przestoje: <strong>${Math.round(st.failureDowntime)} min</strong></span></div>\n            <div class="station-stats"><span>Wydajność: <strong>${stationOutputPerHour.toFixed(1)} szt./h</strong></span><span>Na zmianę: <strong>${stationOutputPerShift} szt.</strong></span></div>
+            <div class="station-stats"><span>Obciążenie: <strong>${utilization}%</strong></span><span>Przestoje: <strong>${Math.round(st.failureDowntime)} min</strong></span></div>
+            <div class="station-stats"><span>Wydajność: <strong>${stationOutputPerHour.toFixed(1)} szt./h</strong></span><span>Na zmianę: <strong>${stationOutputPerShift} szt.</strong></span></div>
             ${i === r.bottleneckIndex ? '<span class="bottleneck-tag">WĄSKIE GARDŁO</span>' : ""}
         </article>`;
     }).join("");
