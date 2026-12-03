@@ -11,8 +11,8 @@
     <header>
         <div class="container header-content">
             <div>
-                <h1>FlowOptima <span class="badge">Digital Twin</span></h1>
-                <p class="subtitle">Symulator przepływu produkcji z przestojami i SMED</p>
+                <h1>FlowOptima <span class="badge">Production Flow Simulator</span></h1>
+                <p class="subtitle">Deterministyczny symulator przepływu, dostępności technicznej i SMED</p>
             </div>
             <div class="config-controls">
                 <label><span class="sr-only">Scenariusz</span>
@@ -43,12 +43,12 @@
         <section class="kpi-grid" aria-label="Wyniki symulacji">
             <article class="card kpi-card"><span class="kpi-title">Wąskie gardło</span><strong class="kpi-value danger" id="kpiBottleneck">-</strong><span class="kpi-desc" id="kpiBottleneckTime">Obciążenie: -</span></article>
             <article class="card kpi-card"><span class="kpi-title">Lead time partii</span><strong class="kpi-value" id="kpiLeadTime">-</strong><span class="kpi-desc" id="kpiThroughput">Wydajność: -</span></article>
-            <article class="card kpi-card"><span class="kpi-title">Dostępność linii</span><strong class="kpi-value warning" id="kpiAvailability">-</strong><span class="kpi-desc" id="kpiDowntime">Przestoje: -</span></article>
-            <article class="card kpi-card"><span class="kpi-title">WIP przed gardłem</span><strong class="kpi-value" id="kpiWip">-</strong><span class="kpi-desc" id="kpiCost">Koszt całkowity: -</span></article>
+            <article class="card kpi-card"><span class="kpi-title">Średnia dostępność techniczna</span><strong class="kpi-value warning" id="kpiAvailability">-</strong><span class="kpi-desc" id="kpiDowntime">Przestoje: -</span></article>
+            <article class="card kpi-card"><span class="kpi-title">Pojemność bufora przy gardle</span><strong class="kpi-value" id="kpiWip">-</strong><span class="kpi-desc" id="kpiCost">Koszt całkowity: -</span></article>
         </section>
 
         <section class="card">
-            <div class="section-header"><h2>Stanowiska i przestoje</h2><button id="addStationBtn" class="btn btn-primary" type="button">+ Dodaj stanowisko</button></div>
+            <div class="section-header"><h2>Stanowiska, niezawodność i bufory</h2><button id="addStationBtn" class="btn btn-primary" type="button">+ Dodaj stanowisko</button></div>
             <div id="stationsContainer" class="stations-flow"></div>
         </section>
 
