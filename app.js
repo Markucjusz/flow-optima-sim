@@ -18,7 +18,7 @@ function normalizeStation(s,i){
   const legacyMtbf=oldFrequency>0?(cycle/3600)*(100/clamp(oldFrequency,0,100,0)):100000;
   return {id:Number(s.id)||Date.now()+i,name:String(s.name||("Stanowisko "+(i+1))).slice(0,80),
     cycleTimeSec:cycle,setupTimeMin:clamp(Number(s.setupTimeMin),0,240,10),
-    mtbfHours:clamp(Number(s.mtbfHours??legacyMtbf),0.01,100000,100000),
+    mtbfHours:clamp(Number(s.mtbfHours??legacyMtbf),0.1,500,500),
     mttrMin:clamp(Number(s.mttrMin??s.failureDurationMin),0,1440,0),
     bufferUnits:clamp(Number(s.bufferUnits),0,1000,0)};
 }
