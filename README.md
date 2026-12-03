@@ -1,32 +1,55 @@
-# flow-optima-sim — FlowOptima
+# FlowOptima — Production Flow Simulator
 
-Aplikacja typu Digital Twin Lite do modelowania przepływu produkcji w przeglądarce.
+Aplikacja do deterministycznego modelowania przepływu produkcji w przeglądarce. To uproszczony symulator zdolności produkcyjnej, a nie pełny cyfrowy bliźniak (Digital Twin), model Monte Carlo ani system predykcyjnego utrzymania ruchu.
 
 ## Live Demo
 
-https://Markucjusz.github.io/flow-optima-sim/
+https://markucjusz.github.io/flow-optima-sim/
 
 ## Funkcje
 
-- identyfikacja wąskiego gardła z uwzględnieniem dostępności stanowisk,
-- przezbrojenia SMED i ich koszty,
-- przestoje awaryjne o konfigurowanej częstotliwości i czasie trwania,
-- zmienne czasy cyklu, dostępność, bufory i wielkość partii,
-- zapis scenariuszy w pamięci lokalnej przeglądarki,
-- eksport i walidowany import konfiguracji JSON,
-- responsywny interfejs i komunikaty o błędach.
+- model niezawodności stanowisk oparty na MTBF i MTTR,
+- automatycznie wyliczana dostępność techniczna,
+- analiza wąskiego gardła na podstawie efektywnego czasu cyklu,
+- estymacja wydajności godzinowej i liczby sztuk na zmianę,
+- przezbrojenia SMED, długość zmiany i wielkość partii,
+- jawnie konfigurowana pojemność bufora przy gardle,
+- lokalny zapis scenariuszy oraz import/eksport JSON,
+- przykładowe konfiguracje CNC i montażu.
 
-## Model
+## Model obliczeniowy
 
-Czas obróbki jest korygowany o dostępność stanowiska:
+Dostępność techniczna stanowiska:
 
-```
-czas efektywny = czas obróbki / (dostępność / 100)
-czas przestojów = liczba przewidywanych awarii × czas awarii
-obciążenie = czas efektywny + SMED + czas przestojów
-```
+`A = MTBF / (MTBF + MTTR)`
 
-Wąskie gardło to stanowisko o największym obciążeniu całkowitym. Wartości są deterministycznymi estymacjami na potrzeby porównań scenariuszy, a nie modelem Monte Carlo.
+MTBF i MTTR są przeliczane na zgodne jednostki czasu. Efektywny czas cyklu:
+
+`cykl efektywny = cykl nominalny / A`
+
+Wydajność godzinowa:
+
+`60 / cykl efektywny [min/szt.]`
+
+Szacowany czas strat awaryjnych dla partii:
+
+`czas obróbki × (1/A − 1)`
+
+Straty awaryjne są uwzględniane przez korektę cyklu i nie są drugi raz odejmowane od czasu zmiany. Zdolność stanowiska na zmianę jest ograniczana wielkością partii i czasem pozostałym po przezbrojeniu.
+
+Wąskie gardło to stanowisko o najdłuższym efektywnym cyklu. Przybliżony Lead Time partii zakłada przepływ potokowy:
+
+`Lead Time ≈ Σ(SMEDᵢ + cykl efektywnyᵢ) + (N−1) × max(cykl efektywnyᵢ)`
+
+Bufor jest prezentowany jako zadana pojemność przy gardle, a nie jako wyliczony rzeczywisty WIP.
+
+## Ważne ograniczenia
+
+Model zakłada stabilne czasy i uproszczony przepływ. Nie odwzorowuje szczegółowo blokowania i głodzenia stanowisk, zmienności rozkładów awarii, jakości/OEE, operatorów współdzielonych ani wszystkich ograniczeń logistycznych. Wyniki służą do porównywania scenariuszy i wstępnej analizy, nie zastępują danych MES/CMMS ani pomiarów produkcyjnych.
+
+## Zgodność importu
+
+Starsze pliki JSON z polami dostępności i częstości/czasu awarii są nadal przyjmowane. Przy imporcie ich parametry awaryjności są przeliczane do przybliżonego MTBF/MTTR; zalecane jest zapisanie scenariusza ponownie w nowym formacie.
 
 ## Uruchomienie
 
