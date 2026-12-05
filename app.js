@@ -63,8 +63,7 @@ function syncGlobalInputs(){
   $("batchSize").value=state.batchSize;$("shiftMinutes").value=state.shiftMinutes;$("hourlyCost").value=state.hourlyCost;
   $("batchSizeVal").textContent=state.batchSize;$("shiftMinutesVal").textContent=state.shiftMinutes;$("hourlyCostVal").textContent=state.hourlyCost;
 }
-function render(){
-  syncGlobalInputs();
+function renderResults(){
   const r=simulate();
   $("kpiBottleneck").textContent=r.bottleneck.name;
   $("kpiBottleneckTime").textContent="Cykl efektywny: "+r.bottleneck.effectiveCycle.toFixed(2)+" min/szt.";
@@ -74,20 +73,37 @@ function render(){
   $("kpiDowntime").textContent="Przestoje partii: "+Math.round(r.totalDowntime)+" min • SMED: "+Math.round(r.totalSetup)+" min";
   $("kpiWip").textContent=r.wip+" szt.";
   $("kpiCost").textContent="Koszt czasu procesu: "+Math.round(r.totalCost).toLocaleString("pl-PL")+" PLN";
-  $("stationsContainer").innerHTML=r.stations.map((st,i)=>{
+  document.querySelectorAll(".station-card").forEach((card,i)=>{
+    const st=r.stations[i];
+    if(!st)return;
     const utilization=r.bottleneck.effectiveCycle?Math.min(100,Math.round(st.effectiveCycle/r.bottleneck.effectiveCycle*100)):0;
-    return '<article class="station-card '+(i===r.bottleneckIndex?"is-bottleneck":"")+'">'+
+    card.classList.toggle("is-bottleneck",i===r.bottleneckIndex);
+    card.querySelector('[data-stat="availability"]').textContent=(st.availability*100).toFixed(1)+"%";
+    card.querySelector('[data-stat="downtime"]').textContent=Math.round(st.failureDowntime)+" min";
+    card.querySelector('[data-stat="hourly"]').textContent=st.stationOutputPerHour.toFixed(1)+" szt./h";
+    card.querySelector('[data-stat="shift"]').textContent=st.stationOutputPerShift+" szt.";
+    card.querySelector('[data-stat="load"]').textContent=formatMinutes(st.totalLoad);
+    card.querySelector('[data-stat="tempo"]').textContent=utilization+"%";
+    card.querySelector("[data-bottleneck-tag]").hidden=i!==r.bottleneckIndex;
+  });
+}
+function render(){
+  syncGlobalInputs();
+  const r=simulate();
+  $("stationsContainer").innerHTML=r.stations.map((st,i)=>
+    '<article class="station-card '+(i===r.bottleneckIndex?"is-bottleneck":"")+'">'+
       '<div class="station-header"><input class="station-name-input" aria-label="Nazwa stanowiska" value="'+escapeHtml(st.name)+'" data-field="name" data-index="'+i+'"><button class="remove-btn" data-index="'+i+'" title="Usuń stanowisko">Usuń</button></div>'+
       numberField(i,"Czas cyklu","cycleTimeSec",st.cycleTimeSec,1,300,1,"s")+
       numberField(i,"Przezbrojenie SMED","setupTimeMin",st.setupTimeMin,0,240,1,"min")+
       numberField(i,"MTBF — średni czas pracy między awariami","mtbfHours",st.mtbfHours,0.1,500,0.1,"h")+
       numberField(i,"MTTR — średni czas naprawy","mttrMin",st.mttrMin,0,240,1,"min")+
       numberField(i,"Pojemność bufora","bufferUnits",st.bufferUnits,0,1000,1,"szt.")+
-      '<div class="station-stats"><span>Dostępność techniczna: <strong>'+(st.availability*100).toFixed(1)+'%</strong></span><span>Przestój partii: <strong>'+Math.round(st.failureDowntime)+' min</strong></span></div>'+
-      '<div class="station-stats"><span>Wydajność: <strong>'+st.stationOutputPerHour.toFixed(1)+' szt./h</strong></span><span>Na zmianę: <strong>'+st.stationOutputPerShift+' szt.</strong></span></div>'+
-      '<div class="station-stats"><span>Obciążenie partii: <strong>'+formatMinutes(st.totalLoad)+'</strong></span><span>Tempo względne: <strong>'+utilization+'%</strong></span></div>'+
-      (i===r.bottleneckIndex?'<span class="bottleneck-tag">WĄSKIE GARDŁO</span>':"")+'</article>';
-  }).join("");
+      '<div class="station-stats"><span>Dostępność techniczna: <strong data-stat="availability">'+(st.availability*100).toFixed(1)+'%</strong></span><span>Przestój partii: <strong data-stat="downtime">'+Math.round(st.failureDowntime)+' min</strong></span></div>'+
+      '<div class="station-stats"><span>Wydajność: <strong data-stat="hourly">'+st.stationOutputPerHour.toFixed(1)+' szt./h</strong></span><span>Na zmianę: <strong data-stat="shift">'+st.stationOutputPerShift+' szt.</strong></span></div>'+
+      '<div class="station-stats"><span>Obciążenie partii: <strong data-stat="load">'+formatMinutes(st.totalLoad)+'</strong></span><span>Tempo względne: <strong data-stat="tempo">'+(r.bottleneck.effectiveCycle?Math.min(100,Math.round(st.effectiveCycle/r.bottleneck.effectiveCycle*100)):0)+'%</strong></span></div>'+
+      '<span class="bottleneck-tag" data-bottleneck-tag '+(i===r.bottleneckIndex?"":"hidden")+'>WĄSKIE GARDŁO</span></article>'
+  ).join("");
+  renderResults();
 }
 function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600);}
 function loadScenarios(){try{return JSON.parse(localStorage.getItem("flowoptima-scenarios")||"[]");}catch{return [];}}
@@ -98,14 +114,18 @@ function renderScenarios(){
   ).join(""):'<p class="empty-state">Brak zapisanych scenariuszy.</p>';
 }
 function attachEvents(){
-  [["batchSize","batchSize"],["shiftMinutes","shiftMinutes"],["hourlyCost","hourlyCost"]].forEach(([id,field])=>
-    $(id).addEventListener("input",e=>{state[field]=Number(e.target.value);render();}));
+  [["batchSize","batchSize","batchSizeVal"],["shiftMinutes","shiftMinutes","shiftMinutesVal"],["hourlyCost","hourlyCost","hourlyCostVal"]].forEach(([id,field,valueId])=>
+    $(id).addEventListener("input",e=>{state[field]=Number(e.target.value);$(valueId).textContent=e.target.value;renderResults();}));
   $("stationsContainer").addEventListener("input",e=>{
     const input=e.target,i=Number(input.dataset.index);
     if(!Number.isInteger(i)||!state.stations[i])return;
-    if(input.dataset.field==="name")state.stations[i].name=input.value;
-    else if(input.dataset.field)state.stations[i][input.dataset.field]=Number(input.value);
-    render();
+    if(input.dataset.field==="name"){state.stations[i].name=input.value;return;}
+    if(input.dataset.field){
+      state.stations[i][input.dataset.field]=Number(input.value);
+      const strong=input.parentElement.querySelector("label strong");
+      if(strong)strong.textContent=(input.dataset.field==="mtbfHours"?Number(input.value).toFixed(1):Number(input.value).toFixed(0))+" "+(input.dataset.field==="cycleTimeSec"?"s":input.dataset.field==="setupTimeMin"||input.dataset.field==="mttrMin"?"min":"szt.");
+      renderResults();
+    }
   });
   $("stationsContainer").addEventListener("click",e=>{
     if(!e.target.classList.contains("remove-btn"))return;
