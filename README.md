@@ -64,3 +64,7 @@ Następnie przejdź pod adres `http://localhost:8000`.
 ## Technologie
 
 HTML5, CSS3 i Vanilla JavaScript, bez zależności i backendu.
+
+## Portfolio autora
+
+Więcej aplikacji i projektów: [Project Lab — portfolio projektów](https://markucjusz.github.io/Project-Hub/).
